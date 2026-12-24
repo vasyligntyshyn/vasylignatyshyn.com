@@ -1,0 +1,86 @@
+/* Gold is the 14K Yellow from the Clio ring viewer: rgb(1, .77, .42) = #ffc46b. Velvet is a ring-box red. */
+:root{color-scheme:light;--gold:#ffc46b;--ink:#2a0710;--velvet:#3a0815;--lit:#6d1329;--pad:clamp(16px,4vw,56px);--display:Unbounded,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--velvet)}
+body{margin:0;color:#fff;font:17px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(75% 85% at 70% 35%,var(--lit),var(--velvet))}
+#world{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+.held{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:4px}
+.solid :focus-visible{outline-color:var(--ink)}
+header{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--pad)}
+header a{text-decoration:none;display:inline-block;padding:10px 0}
+header nav{display:flex;gap:clamp(12px,3vw,36px);margin-left:auto}
+header nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:5px}
+.me{font-weight:600}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,6.6vw,104px)}
+h2{font-size:clamp(30px,4.2vw,66px)}
+h3{margin:0;font-size:20px;font-weight:600;line-height:1.35}
+p{margin:20px 0 0;max-width:36em}
+.big{font-size:clamp(19px,1.8vw,26px);line-height:1.45;max-width:24em}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end}
+.intro{padding:0 var(--pad) clamp(36px,7vh,80px);max-width:1000px}
+.intro h1{max-width:8em}
+.intro p{font-size:clamp(19px,1.8vw,26px);line-height:1.45;max-width:24em;margin:22px 0 30px}
+.hint{position:absolute;right:var(--pad);bottom:clamp(36px,7vh,80px);margin:0;color:var(--gold);opacity:0;transition:opacity .8s 5s}
+.ready .hint{opacity:1}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:26px;background:var(--gold);color:var(--ink);font-weight:600;text-decoration:none;border:2px solid var(--gold)}
+.btn.line{background:var(--velvet);color:#fff}
+.btn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.chapter{min-height:170vh;padding:0 var(--pad);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,6vw,96px)}
+.stage{position:sticky;top:12vh;height:76vh}
+.say{align-self:center;padding:12vh 0}
+.chapter h2{color:var(--gold)}
+.flip .stage{order:2}
+.wide{grid-template-columns:minmax(0,1fr);gap:0;align-content:start;padding-top:12vh}
+.wide .stage{height:min(58vh,44vw);top:10vh}
+.wide .say{position:sticky;top:calc(10vh + min(58vh,44vw));align-self:start;padding:0 0 30vh}
+.ready #sum{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wide .big{font-size:clamp(22px,2.7vw,40px);line-height:1.35;margin:0 auto;text-align:center}
+ol{list-style:none;margin:40px 0 0;padding:0}
+ol li{position:relative;border-left:2px solid var(--gold);padding:0 0 30px 28px;margin-left:8px}
+ol li:last-child{padding-bottom:0}
+ol li::before{content:"";position:absolute;top:6px;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--gold)}
+ol p{margin-top:6px}
+.solid{color:var(--ink);position:relative}
+.gold{background:var(--gold)}.white{background:#fff}
+.in{max-width:1600px;margin:auto;padding:clamp(64px,9vw,136px) var(--pad)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,7vw,112px)}
+article{padding:22px 0;border-bottom:2px solid var(--ink)}article:first-child{padding-top:0}
+article p{margin:6px 0 0}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:16px;padding:20px 0;border-top:2px solid var(--gold)}
+dl div:last-child{border-bottom:2px solid var(--gold)}
+dt{font-weight:600}dd{margin:0}dd b{display:block;font-weight:600}
+.end{min-height:120vh}
+.end h2{font-size:clamp(36px,5.6vw,88px)}
+ul{margin:28px 0 36px;padding:0;list-style:none}
+ul li{padding:8px 0;max-width:34em}
+.ways{background:var(--gold);color:var(--ink);border-radius:28px;padding:8px 28px}
+.ways>*{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;padding:22px 0;text-decoration:none}
+.ways>*+*{border-top:2px solid var(--ink)}
+.ways strong{font-weight:600;overflow-wrap:anywhere}
+.ways a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.ways :focus-visible,.ways a:focus-visible{outline-color:var(--ink)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:26px var(--pad)}
+/* No 3D available: the page still works */
+.flat #world{display:none}
+.flat .stage{display:none}.flat .chapter{min-height:0;grid-template-columns:minmax(0,1fr)}
+.flat .hero::after{content:"";position:absolute;right:8%;top:14%;width:min(300px,36vw);aspect-ratio:1;border-radius:50%;border:8px solid var(--gold);background:url(vasyl.jpg) center/cover}
+@media(max-width:820px){
+  .me{display:none}header{background:var(--velvet);padding-block:4px}header nav{margin:0;width:100%;justify-content:space-between}
+  .hero{min-height:max(100svh,700px)}
+  .intro{padding-bottom:64px}.hint{right:auto;left:var(--pad);bottom:20px}
+  .chapter,.two{grid-template-columns:minmax(0,1fr)}
+  .chapter{min-height:0;gap:0;padding-top:10vh;padding-bottom:14vh}
+  .stage,.wide .stage,.flip .stage{position:relative;top:0;height:46vh;order:0}
+  .wide .stage{height:30vh}
+  .say,.wide .say{position:static;padding:4vh 0 0}
+  .wide .big{text-align:left;margin:0}
+  dl div{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media(max-width:400px){header nav{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hint{transition:none}}
