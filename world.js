@@ -1,10 +1,10 @@
 // One 3D world behind the whole page. A storm of gold grains forms the portrait, then the grains
-// reshape for each chapter as you scroll. The chain can be pulled, the grains pushed, a tap sends a wave.
+// reshape for each chapter as you scroll. The gyroscope can be spun, the grains pushed, a tap sends a wave.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import outline from './figure.js';
 import * as shapes from './shapes.js';
-import { makeChain } from './chain.js';
+import { makeGyro } from './gyro.js';
 
 const canvas = document.getElementById('world'), root = document.documentElement, H = 10;
 const stages = [...document.querySelectorAll('[data-stage]')], solids = [...document.querySelectorAll('.solid')];
@@ -39,7 +39,7 @@ function start(img) {
   // Grains
   const small = innerWidth < 821, N = small ? 11000 : 24000;
   const face = shapes.portrait(N, img), g = new THREE.BufferGeometry(), seed = new Float32Array(N).map(Math.random);
-  const cloud = [shapes.dust(N, H * innerWidth / innerHeight), shapes.surface(N, geo, 1), shapes.fullerene(N), shapes.drop(N), shapes.fan(N), shapes.links(N)];
+  const cloud = [shapes.dust(N, H * innerWidth / innerHeight), shapes.surface(N, geo, 1), shapes.fullerene(N), shapes.drop(N), shapes.fan(N), shapes.bridge(N)];
   g.setAttribute('position', new THREE.BufferAttribute(cloud[0], 3));
   g.setAttribute('face', new THREE.BufferAttribute(face.pos, 3)); g.setAttribute('lum', new THREE.BufferAttribute(face.lum, 1)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
   for (let i = 1; i < 6; i++) g.setAttribute('s' + i, new THREE.BufferAttribute(cloud[i], 3));
@@ -97,14 +97,14 @@ function start(img) {
   }));
   grains.frustumCulled = false; scene.add(grains);
 
-  const chain = makeChain(scene, gold, lamp, img, still);
+  const gyro = makeGyro(scene, gold, lamp, img, still);
   let W = 1, vh = innerHeight, vw = innerWidth;
   const P = { x: 99, y: 99, speed: 0 }, spin = { x: .3, y: .4, vx: 0, vy: 0, on: false }, state = { p: 0, fan: 0, scroll: scrollY, cut: 0 };
   const wx = x => (x / vw - .5) * W, wy = y => (.5 - y / vh) * H;
 
   function resize() {
     vw = root.clientWidth; vh = canvas.clientHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); W = H * vw / vh;
-    U.px.value = vh * ratio / (2 * Math.tan(Math.PI / 12)); chain.build(W, vw, still);
+    U.px.value = vh * ratio / (2 * Math.tan(Math.PI / 12)); gyro.build(W, vw);
     if (still) requestAnimationFrame(frame);
   }
   const E = new THREE.Euler(), M = new THREE.Matrix4(), turn = (i, x, y, z) => U.rot.value[i].setFromMatrix4(M.makeRotationFromEuler(E.set(x, y, z)));
@@ -134,7 +134,7 @@ function start(img) {
     const lean = still ? -.2 : mx * .3 - .12, nod = still ? .08 : -my * .16;
     turn(1, nod, lean, 0); turn(2, spin.x, spin.y, 0); turn(3, .32 - my * .12, spin.y * .6, 0); turn(4, -.1 - my * .3, -.45 + mx * .45, 0);
     M.makeRotationFromEuler(E.set(-.1 - my * .3, -.45 + mx * .45, 0)).multiply(new THREE.Matrix4().makeRotationZ(-state.fan)); U.rot.value[4].setFromMatrix4(M);
-    turn(5, .5 + my * .3, .35 + mx * .5 + (still ? 0 : Math.sin(T * .5) * .2), .5);
+    turn(5, .16 - my * .12, .5 + mx * .4 + (still ? 0 : Math.sin(T * .4) * .12), 0);
 
     // the figure is poured in solid gold once the grains have arrived
     const near = 1 - Math.min(1, Math.abs(state.p - 1) / .36); state.cut += (ease((near - .1) / .45) - state.cut) * (still ? 1 : 1 - Math.pow(.02, dt / 1000));
@@ -151,8 +151,8 @@ function start(img) {
       U.faceOff.value.set(vw < 821 ? 0 : W * .2, vw < 821 ? 1.7 : .35, 0, big);
     }
     lamp.position.set(P.x === 99 ? 2 : P.x, P.y === 99 ? 3 : P.y, 5);
-    chain.group.position.y = scrollY / vh * H; chain.group.visible = scrollY < vh * 1.3;
-    if (chain.group.visible) { acc = Math.min(acc + dt, 50); while (acc >= 16.6) { chain.tick(still ? .9 : .992, drop); acc -= 16.6; } chain.draw(); }
+    gyro.group.position.y = scrollY / vh * H; gyro.group.visible = scrollY < vh * 1.3;
+    if (gyro.group.visible) { acc = Math.min(acc + dt, 50); while (acc >= 16.6) { gyro.tick(.9, drop); acc -= 16.6; } gyro.draw(); }
 
     P.speed *= .93; U.mouse.value.set(P.x, P.y, still ? 0 : Math.min(1.25, .3 + P.speed)); U.wave.value.z += dt / 1000;
     renderer.render(scene, cam);
@@ -168,24 +168,24 @@ function start(img) {
   // pointer
   const link = e => e.target.closest('a,button');
   const move = e => { const x = wx(e.clientX), y = wy(e.clientY); if (P.x !== 99) P.speed = Math.min(1.2, P.speed + Math.hypot(x - P.x, y - P.y) * .35); P.x = x; P.y = y; };
-  const hit = () => chain.near(P.x, P.y - scrollY / vh * H);
+  const hit = () => gyro.near(P.x, P.y - scrollY / vh * H);
   let sx = 0, sy = 0;
   addEventListener('pointermove', e => {
-    move(e); if (chain.held) chain.pull(P.x, P.y - scrollY / vh * H);
+    move(e); if (gyro.held) gyro.pull(P.x, P.y - scrollY / vh * H);
     else if (spin.on) { spin.vy = (e.clientX - sx) * .006; spin.vx = (e.clientY - sy) * .006; spin.y += spin.vy; spin.x += spin.vx; sx = e.clientX; sy = e.clientY; }
     else if (e.pointerType === 'mouse') root.style.cursor = scrollY < vh && hit() ? 'grab' : overOrb(e) ? 'grab' : '';
   }, { passive: true });
   const overOrb = e => state.p > 1.6 && state.p < 2.4 && e.clientX > box2().left && e.clientX < box2().right && e.clientY > box2().top && e.clientY < box2().bottom, box2 = () => stages[2].getBoundingClientRect();
   addEventListener('pointerdown', e => {
     if (link(e)) return; move(e);
-    if (scrollY < vh && hit()) { chain.grab(P.x, P.y - scrollY / vh * H); root.classList.add('held'); return; }
+    if (scrollY < vh && hit()) { gyro.grab(P.x, P.y - scrollY / vh * H); root.classList.add('held'); return; }
     if (overOrb(e) && e.pointerType === 'mouse') { spin.on = true; sx = e.clientX; sy = e.clientY; root.classList.add('held'); return; }
     if (!still) U.wave.value.set(P.x, P.y, 0);
   });
-  const drop = () => { chain.release(); spin.on = false; root.classList.remove('held'); };
+  const drop = () => { gyro.release(); spin.on = false; root.classList.remove('held'); };
   addEventListener('pointerup', e => { drop(); if (e.pointerType !== 'mouse') P.x = P.y = 99; }); addEventListener('pointercancel', () => { drop(); P.x = P.y = 99; });
   document.addEventListener('pointerleave', () => { P.x = P.y = 99; });
-  addEventListener('touchstart', e => { if (link(e) || scrollY >= vh) return; const t = e.touches[0]; if (chain.near(wx(t.clientX), wy(t.clientY) - scrollY / vh * H)) e.preventDefault(); }, { passive: false });
+  addEventListener('touchstart', e => { if (link(e) || scrollY >= vh) return; const t = e.touches[0]; if (gyro.near(wx(t.clientX), wy(t.clientY) - scrollY / vh * H)) e.preventDefault(); }, { passive: false });
   addEventListener('scroll', () => { if (scrollY > 40) skip = true; if (still) requestAnimationFrame(frame); }, { passive: true });
   if (scrollY > 40) skip = true;
 

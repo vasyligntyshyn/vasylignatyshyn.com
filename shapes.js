@@ -61,11 +61,14 @@ export const fan = n => fill(n, (v, i, t) => {
   else if (t < .34) { ball(v, .19); v.z *= .8; }
   else { const r = .2 + .7 * Math.sqrt(R()), w = (R() - .5), b = (i % 5) / 5 * TAU + w * (.5 + .35 * r) + r * .55; v.set(r * Math.cos(b), r * Math.sin(b), w * .34); }
 });
-// Two links that hold each other
-export const links = n => fill(n, (v, i) => {
-  const a = .62, b = .36, w = .115, s = a - b, arc = Math.PI * b, len = 4 * s + 2 * arc; let u = R() * len, cx, cy, nx, ny;
-  if (u < 2 * s) { cx = -s + u; cy = -b; nx = 0; ny = -1; } else if ((u -= 2 * s) < arc) { const q = u / b - Math.PI / 2; nx = Math.cos(q); ny = Math.sin(q); cx = s + b * nx; cy = b * ny; }
-  else if ((u -= arc) < 2 * s) { cx = s - u; cy = b; nx = 0; ny = 1; } else { const q = (u - 2 * s) / b + Math.PI / 2; nx = Math.cos(q); ny = Math.sin(q); cx = -s + b * nx; cy = b * ny; }
-  const f = R() * TAU, h = w * Math.cos(f), z = w * Math.sin(f); cx += nx * h; cy += ny * h;
-  if (i % 2) v.set(cx - (a - w), cy, z); else v.set(cx + (a - w), -z, cy);
+// A suspension bridge: two towers, a deck, main cables and hangers
+export const bridge = n => fill(n, (v, i, t) => {
+  const side = i % 2 ? .17 : -.17, T = .52, top = .62, low = -.3;
+  const cable = x => { const a = Math.abs(x); return a <= T ? low + .1 + (top - low - .1) * (a / T) ** 2 : top - (top - low) * ((a - T) / (1 - T)) ** .85; };
+  const near = .012, j = () => (R() - .5) * 2;
+  if (t < .3) v.set(j(), low + j() * .022, j() * .19);                                                   // deck
+  else if (t < .52) { const x = (R() < .5 ? -T : T); v.set(x + j() * .035, -.72 + R() * (top + .74), side + j() * .03); }   // tower legs
+  else if (t < .58) { const x = (R() < .5 ? -T : T), y = [top, .28, -.42][i % 3]; v.set(x + j() * .03, y + j() * .03, j() * .17); }  // cross beams
+  else if (t < .82) { const x = j(); v.set(x + j() * near, cable(x) + j() * near, side + j() * near); }                    // main cables
+  else { const x = Math.round(j() * 19) / 19.5; v.set(x + j() * .004, low + R() * (cable(x) - low), side + j() * .004); }  // hangers
 });
