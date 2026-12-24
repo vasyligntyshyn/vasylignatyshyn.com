@@ -124,7 +124,7 @@ function start(img) {
     let k = 0; while (k < 4 && (box[k + 1].top + box[k + 1].bottom) / 2 < vh / 2) k++;
     const goal = (box[0].top + box[0].bottom) / 2 >= vh / 2 ? 0 : k === 4 && (box[5].top + box[5].bottom) / 2 < vh / 2 ? 5 : k + far[k] / (far[k] + far[k + 1] || 1);
     state.p += (goal - state.p) * (still ? 1 : 1 - Math.pow(.0009, dt / 1000)); U.p.value = state.p;
-    box.forEach((b, i) => { if (!i) return; U.off.value[i].set(wx(b.left + b.width / 2), wy(b.top + b.height / 2), 0); U.size.value[i] = (i === 1 ? Math.min(b.width / 2, b.height * 1.9) : Math.min(b.width, b.height) / 2.15) / vh * H; });
+    box.forEach((b, i) => { if (!i) return; U.off.value[i].set(wx(b.left + b.width / 2), wy(b.top + b.height / 2), 0); U.size.value[i] = (i === 1 ? Math.min(b.width * .45, b.height * 1.7) : Math.min(b.width, b.height) / 2.15) / vh * H; });
     const v = (scrollY - state.scroll) / dt; state.scroll = scrollY; U.off.value[0].y = scrollY / vh * 3;
 
     // each shape moves in its own way
