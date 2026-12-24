@@ -61,6 +61,29 @@ export const fan = n => fill(n, (v, i, t) => {
   else if (t < .34) { ball(v, .19); v.z *= .8; }
   else { const r = .2 + .7 * Math.sqrt(R()), w = (R() - .5), b = (i % 5) / 5 * TAU + w * (.5 + .35 * r) + r * .55; v.set(r * Math.cos(b), r * Math.sin(b), w * .34); }
 });
+// A resort: a terraced hotel with lit windows, a pool and two palms
+export const resort = n => {
+  const floors = 6, h = .2, floor = -.55, bend = x => .22 * x * x;                    // the front curves around the pool
+  const palms = [[-.72, .5, .62], [.74, .42, .5]];
+  return fill(n, (v, i, t) => {
+    const j = k => (R() - .5) * 2 * k;
+    if (t < .66) {
+      const f = Math.min(floors - 1, Math.pow(R(), 1.35) * floors | 0), w = .82 - f * .1, d = .34 - f * .035, y = floor + f * h, x = j(w), kind = R();
+      if (kind < .4) v.set(x, y + (R() < .5 ? h - .012 : .0) + j(.008), bend(x) + d + .035 + j(.008));                         // balcony edges
+      else if (kind < .72) { const c = Math.round(x / .09) * .09; v.set(c + j(.012), y + R() * h, bend(c) + d); }              // piers between the windows
+      else if (kind < .86) v.set(x, y + h, bend(x) + d + .03 - R() * (d * 2 + .03));                                          // terraces
+      else { const s = R() < .5 ? -1 : 1; v.set(s * w, y + R() * h, bend(w) + j(d)); }                                       // end walls
+      v.z -= .25;
+    } else if (t < .8) {
+      const [px, pz, tall] = palms[i % 2], q = R();
+      if (q < .3) { const k = R(); v.set(px + Math.sin(k * 1.5) * .07 + j(.014), floor + k * tall, pz + j(.014)); }
+      else { const leaf = (R() * 9 | 0) / 9 * TAU, k = R(), l = k * .3; v.set(px + .07 + Math.cos(leaf) * l, floor + tall + Math.sin(k * 2.6) * .11 - k * k * .13 + j(.01), pz + Math.sin(leaf) * l + j(.02 * (1 - k))); }
+    } else {
+      const ring = i % 5, b = R() * TAU, k = ring < 2 ? 1 + j(.02) : Math.sqrt(R()) * .93, wob = 1 + .16 * Math.cos(b * 2 + .6);       // pool rim and water
+      v.set(Math.cos(b) * .5 * k * wob, floor + (ring < 2 ? .02 : 0), .5 + Math.sin(b) * .2 * k * wob);
+    }
+  });
+};
 // A suspension bridge: two towers, a deck, main cables and hangers
 export const bridge = n => fill(n, (v, i, t) => {
   const side = i % 2 ? .17 : -.17, T = .52, top = .62, low = -.3;

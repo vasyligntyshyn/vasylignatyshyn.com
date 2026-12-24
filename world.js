@@ -2,9 +2,9 @@
 // reshape for each chapter as you scroll. The gyroscope can be spun, the grains pushed, a tap sends a wave.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import outline from './figure.js';
-import * as shapes from './shapes.js';
-import { makeGyro } from './gyro.js';
+import outline from './figure.js?v=6';
+import * as shapes from './shapes.js?v=6';
+import { makeGyro } from './gyro.js?v=6';
 
 const canvas = document.getElementById('world'), root = document.documentElement, H = 10;
 const stages = [...document.querySelectorAll('[data-stage]')], solids = [...document.querySelectorAll('.solid')];
@@ -13,7 +13,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch { root.classList.add('flat'); }
 if (renderer) {
-  const img = new Image(); img.src = 'vasyl.jpg';
+  const img = new Image(); img.src = 'vasyl.jpg?v=6';
   img.decode().then(() => start(img), () => { root.classList.add('flat'); });
 }
 
@@ -39,20 +39,20 @@ function start(img) {
   // Grains
   const small = innerWidth < 821, N = small ? 11000 : 24000;
   const face = shapes.portrait(N, img), g = new THREE.BufferGeometry(), seed = new Float32Array(N).map(Math.random);
-  const cloud = [shapes.dust(N, H * innerWidth / innerHeight), shapes.surface(N, geo, 1), shapes.fullerene(N), shapes.drop(N), shapes.fan(N), shapes.bridge(N)];
+  const cloud = [shapes.dust(N, H * innerWidth / innerHeight), shapes.surface(N, geo, 1), shapes.fullerene(N), shapes.drop(N), shapes.fan(N), shapes.resort(N), shapes.bridge(N)];
   g.setAttribute('position', new THREE.BufferAttribute(cloud[0], 3));
   g.setAttribute('face', new THREE.BufferAttribute(face.pos, 3)); g.setAttribute('lum', new THREE.BufferAttribute(face.lum, 1)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
-  for (let i = 1; i < 6; i++) g.setAttribute('s' + i, new THREE.BufferAttribute(cloud[i], 3));
+  for (let i = 1; i < 7; i++) g.setAttribute('s' + i, new THREE.BufferAttribute(cloud[i], 3));
   const U = {
     few: { value: small ? .02 : .04 }, time: { value: 0 }, intro: { value: 0 }, burst: { value: still ? 1 : 0 }, p: { value: 0 }, px: { value: 1 }, grain: { value: small ? .052 : .045 },
-    off: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, size: { value: [1, 1, 1, 1, 1, 1] }, rot: { value: Array.from({ length: 6 }, () => new THREE.Matrix3()) },
+    off: { value: Array.from({ length: 7 }, () => new THREE.Vector3()) }, size: { value: [1, 1, 1, 1, 1, 1, 1] }, rot: { value: Array.from({ length: 7 }, () => new THREE.Matrix3()) },
     mouse: { value: new THREE.Vector3(99, 99, 0) }, wave: { value: new THREE.Vector3(0, 0, 9) }, cut: { value: -99 }, faceOff: { value: new THREE.Vector4() },
   };
   const grains = new THREE.Points(g, new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: `
-      attribute vec3 face, s1, s2, s3, s4, s5; attribute float lum, seed;
-      uniform float few, time, intro, burst, p, px, grain, size[6], cut; uniform vec3 off[6], mouse, wave; uniform mat3 rot[6]; uniform vec4 faceOff;
+      attribute vec3 face, s1, s2, s3, s4, s5, s6; attribute float lum, seed;
+      uniform float few, time, intro, burst, p, px, grain, size[7], cut; uniform vec3 off[7], mouse, wave; uniform mat3 rot[7]; uniform vec4 faceOff;
       varying float tone;
       vec3 at(int i){
         if(i==1) return rot[1]*(s1*size[1])+off[1];
@@ -60,10 +60,11 @@ function start(img) {
         if(i==3) return rot[3]*(s3*size[3])+off[3];
         if(i==4) return rot[4]*(s4*size[4])+off[4];
         if(i==5) return rot[5]*(s5*size[5])+off[5];
+        if(i==6) return rot[6]*(s6*size[6])+off[6];
         vec3 d=position; d.y=mod(d.y+5.75+time*(.05+.12*seed)+off[0].y,11.5)-5.75; d.x+=sin(time*.3+seed*40.)*.25; return d;
       }
       void main(){
-        float i=floor(min(p,4.999)), f=p-i, q=seed*.35, m=smoothstep(.24+q*.5,.6+q*.5,f);
+        float i=floor(min(p,5.999)), f=p-i, q=seed*.35, m=smoothstep(.24+q*.5,.6+q*.5,f);
         vec3 a=at(int(i)), b=at(int(i)+1), v=mix(a,b,m);
         float fly=sin(m*3.14159);                                    // swirl while travelling
         v+=fly*vec3(sin(seed*61.+v.y*1.3),cos(seed*47.+v.x*1.1),sin(seed*83.)*1.6)*.75;
@@ -121,8 +122,8 @@ function start(img) {
 
     // chapters: each empty stage box on the page says where its shape goes and how big it is
     const box = stages.map(s => s.getBoundingClientRect()), far = box.map(b => Math.abs((b.top + b.bottom) / 2 - vh / 2));
-    let k = 0; while (k < 4 && (box[k + 1].top + box[k + 1].bottom) / 2 < vh / 2) k++;
-    const goal = (box[0].top + box[0].bottom) / 2 >= vh / 2 ? 0 : k === 4 && (box[5].top + box[5].bottom) / 2 < vh / 2 ? 5 : k + far[k] / (far[k] + far[k + 1] || 1);
+    let k = 0; while (k < 5 && (box[k + 1].top + box[k + 1].bottom) / 2 < vh / 2) k++;
+    const goal = (box[0].top + box[0].bottom) / 2 >= vh / 2 ? 0 : k === 5 && (box[6].top + box[6].bottom) / 2 < vh / 2 ? 6 : k + far[k] / (far[k] + far[k + 1] || 1);
     state.p += (goal - state.p) * (still ? 1 : 1 - Math.pow(.0009, dt / 1000)); U.p.value = state.p;
     box.forEach((b, i) => { if (!i) return; U.off.value[i].set(wx(b.left + b.width / 2), wy(b.top + b.height / 2), 0); U.size.value[i] = (i === 1 ? Math.min(b.width * .45, b.height * 1.7) : Math.min(b.width, b.height) / 2.15) / vh * H; });
     const v = (scrollY - state.scroll) / dt; state.scroll = scrollY; U.off.value[0].y = scrollY / vh * 3;
@@ -134,7 +135,8 @@ function start(img) {
     const lean = still ? -.2 : mx * .3 - .12, nod = still ? .08 : -my * .16;
     turn(1, nod, lean, 0); turn(2, spin.x, spin.y, 0); turn(3, .32 - my * .12, spin.y * .6, 0); turn(4, -.1 - my * .3, -.45 + mx * .45, 0);
     M.makeRotationFromEuler(E.set(-.1 - my * .3, -.45 + mx * .45, 0)).multiply(new THREE.Matrix4().makeRotationZ(-state.fan)); U.rot.value[4].setFromMatrix4(M);
-    turn(5, .16 - my * .12, .5 + mx * .4 + (still ? 0 : Math.sin(T * .4) * .12), 0);
+    turn(5, .24 - my * .12, -.5 + mx * .4 + (still ? 0 : Math.sin(T * .35) * .15), 0);
+    turn(6, .16 - my * .12, .5 + mx * .4 + (still ? 0 : Math.sin(T * .4) * .12), 0);
 
     // the figure is poured in solid gold once the grains have arrived
     const near = 1 - Math.min(1, Math.abs(state.p - 1) / .36); state.cut += (ease((near - .1) / .45) - state.cut) * (still ? 1 : 1 - Math.pow(.02, dt / 1000));
